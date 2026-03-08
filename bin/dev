@@ -1,2 +1,16 @@
-#!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+#!/usr/bin/env bash
+set -e
+
+# Compila Tailwind antes de iniciar
+bundle exec rails tailwindcss:build
+
+# Roda servidor + watcher Tailwind em paralelo
+if command -v foreman &> /dev/null; then
+  exec foreman start -f Procfile.dev "$@"
+else
+  # Sem foreman: roda watcher em background e servidor em foreground
+  bundle exec rails tailwindcss:watch &
+  TAILWIND_PID=$!
+  trap "kill $TAILWIND_PID 2>/dev/null" EXIT
+  exec bundle exec rails server "$@"
+fi

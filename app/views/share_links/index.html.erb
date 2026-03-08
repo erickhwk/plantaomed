@@ -17,7 +17,14 @@
               <div class="flex items-center gap-2">
                 <input type="text" readonly
                        value="<%= request.base_url %><%= shared_calendar_path(link.token) %>"
-                       class="border border-gray-200 rounded px-2 py-1 text-xs text-gray-700 w-full bg-gray-50" />
+                       class="border border-gray-200 rounded px-2 py-1 text-xs text-gray-700 w-full bg-gray-50"
+                       id="link-<%= link.id %>" />
+                <button type="button"
+                        onclick="navigator.clipboard.writeText(document.getElementById('link-<%= link.id %>').value).then(function(){ this.textContent='✓'; setTimeout(function(){ document.querySelector('[data-link-id=\'<%= link.id %>\']').textContent='Copiar' }, 1500) }.bind(this))"
+                        data-link-id="<%= link.id %>"
+                        class="text-xs text-blue-700 border border-blue-300 rounded px-2 py-1 hover:bg-blue-50 whitespace-nowrap">
+                  Copiar
+                </button>
               </div>
               <p class="text-xs text-gray-400 mt-1">Criado em <%= l(link.created_at, format: :short) %></p>
               <% if link.subscribers.any? %>

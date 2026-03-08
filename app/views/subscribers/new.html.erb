@@ -1,26 +1,56 @@
-<h1 class="text-2xl font-bold text-gray-800 mb-2">Receber Notificações</h1>
-<p class="text-gray-600 text-sm mb-6">Inscreva-se para receber avisos diários sobre a agenda.</p>
+<% content_for :title, "Receber Notificações — PlantãoMed" %>
 
-<div class="bg-white rounded-lg shadow p-6 max-w-md">
-  <%= form_with model: @subscriber, url: subscribers_path(token: @share_link.token), class: "space-y-4" do |f| %>
-    <% if @subscriber.errors.any? %>
-      <div class="bg-red-50 border border-red-300 rounded p-3 text-sm text-red-700">
-        <% @subscriber.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %>
+<div class="max-w-md mx-auto">
+  <h1 class="text-2xl font-bold text-gray-800 mb-1">Receber Notificações</h1>
+  <p class="text-gray-500 text-sm mb-6">
+    Agenda de <strong><%= @share_link.user.name %></strong>. Você receberá um aviso diário sobre os plantões do dia seguinte,
+    no horário definido pelo dono da agenda.
+  </p>
+
+  <div class="bg-white rounded-xl shadow p-6">
+    <%= form_with model: @subscriber, url: subscribers_path(token: @share_link.token), class: "space-y-5" do |f| %>
+      <% if @subscriber.errors.any? %>
+        <div class="bg-red-50 border border-red-300 rounded-lg p-3 text-sm text-red-700">
+          <% @subscriber.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :name, "Seu nome", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_field :name, placeholder: "Ex: Dr. Renato",
+            class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= f.label :email, "Seu e-mail", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.email_field :email, placeholder: "voce@exemplo.com",
+            class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium text-gray-700 mb-2">Como deseja receber?</p>
+        <div class="space-y-3 border border-gray-200 rounded-lg p-4">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <%= f.check_box :notify_email, class: "mt-0.5 rounded text-blue-700 focus:ring-blue-500" %>
+            <div>
+              <span class="text-sm font-medium text-gray-700">E-mail</span>
+              <p class="text-xs text-gray-400">Aviso enviado para o e-mail acima.</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <%= f.check_box :notify_push, class: "mt-0.5 rounded text-blue-700 focus:ring-blue-500" %>
+            <div>
+              <span class="text-sm font-medium text-gray-700">Notificação Push</span>
+              <p class="text-xs text-gray-400">Notificação no browser ou celular. Após se inscrever, você será solicitado a conceder permissão.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 pt-1">
+        <%= f.submit "Inscrever-se", class: "bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 cursor-pointer" %>
+        <%= link_to "Cancelar", shared_calendar_path(@share_link.token), class: "text-sm text-gray-500 hover:underline" %>
       </div>
     <% end %>
-
-    <div>
-      <%= f.label :name, "Seu nome", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_field :name, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
-    </div>
-    <div>
-      <%= f.label :email, "Seu e-mail", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.email_field :email, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
-    </div>
-    <div class="flex items-center gap-2">
-      <%= f.check_box :notify_email, class: "rounded" %>
-      <%= f.label :notify_email, "Receber por e-mail", class: "text-sm text-gray-700" %>
-    </div>
-    <%= f.submit "Inscrever-se", class: "bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 cursor-pointer" %>
-  <% end %>
+  </div>
 </div>

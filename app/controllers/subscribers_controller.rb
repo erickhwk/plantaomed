@@ -2,6 +2,7 @@
 
 class SubscribersController < ApplicationController
   skip_before_action :require_authentication
+  layout "shared"
 
   before_action :load_share_link
 

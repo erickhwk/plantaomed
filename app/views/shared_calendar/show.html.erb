@@ -1,51 +1,59 @@
 <% content_for :title, "Agenda de #{@user.name} — PlantãoMed" %>
 
-<div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 mb-6 flex items-center justify-between">
+<%
+  prev_date  = @date.prev_month
+  next_date  = @date.next_month
+  first_day  = @date.beginning_of_month
+  last_day   = @date.end_of_month
+  start_date = first_day - ((first_day.wday == 0 ? 6 : first_day.wday - 1))
+  end_date   = last_day  + ((last_day.wday  == 0 ? 0 : 7 - last_day.wday))
+  weeks      = (start_date..end_date).each_slice(7).to_a
+%>
+
+<div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 mb-4 flex items-center justify-between">
   <div>
     <p class="font-medium text-blue-800">Agenda de <%= @user.name %></p>
     <p class="text-sm text-blue-600">Somente visualização</p>
   </div>
   <%= link_to "Receber notificações",
       new_subscriber_path(token: @share_link.token),
-      class: "bg-blue-700 text-white text-sm px-3 py-1.5 rounded-lg hover:bg-blue-800" %>
+      class: "bg-blue-700 text-white text-sm px-3 py-1.5 rounded-lg hover:bg-blue-800 whitespace-nowrap" %>
 </div>
 
-<div class="mb-4 flex items-center justify-center gap-6">
-  <%
-    prev_date = @date.prev_month
-    next_date = @date.next_month
-  %>
-  <%= link_to "◄", shared_calendar_path(@share_link.token, @date.prev_month.year, @date.prev_month.month),
-      class: "text-blue-700 font-bold text-xl hover:text-blue-900" %>
-  <h1 class="text-xl font-bold text-gray-800 capitalize"><%= I18n.l(@date, format: "%B %Y") %></h1>
-  <%= link_to "►", shared_calendar_path(@share_link.token, @date.next_month.year, @date.next_month.month),
-      class: "text-blue-700 font-bold text-xl hover:text-blue-900" %>
+<%# Header %>
+<div class="mb-4 flex items-center justify-between gap-2">
+  <div class="flex items-center gap-4">
+    <%= link_to "◄", shared_calendar_path(@share_link.token, prev_date.year, prev_date.month),
+        class: "text-blue-700 font-bold text-xl hover:text-blue-900" %>
+    <h1 class="text-xl font-bold text-gray-800 capitalize"><%= I18n.l(@date, format: "%B %Y") %></h1>
+    <%= link_to "►", shared_calendar_path(@share_link.token, next_date.year, next_date.month),
+        class: "text-blue-700 font-bold text-xl hover:text-blue-900" %>
+  </div>
+  <button id="view-toggle"
+          class="md:hidden text-xs text-gray-500 border border-gray-300 rounded px-2 py-1 hover:bg-gray-100"
+          data-calendar-label="📅 Calendário"
+          data-list-label="☰ Lista">
+    ☰ Lista
+  </button>
 </div>
 
-<div class="overflow-x-auto">
+<%# ── CALENDAR VIEW (default desktop, hidden mobile) %>
+<div id="view-calendar" class="hidden md:block">
   <div class="grid grid-cols-7 text-center text-xs font-semibold text-gray-500 mb-1">
-    <% %w[SEG TER QUA QUI SEX SAB DOM].each do |day| %>
-      <div class="py-1"><%= day %></div>
+    <% %w[SEG TER QUA QUI SEX SAB DOM].each do |d| %>
+      <div class="py-1"><%= d %></div>
     <% end %>
   </div>
-
-  <%
-    first_day = @date.beginning_of_month
-    last_day = @date.end_of_month
-    start_date = first_day - ((first_day.wday == 0 ? 6 : first_day.wday - 1))
-    end_date = last_day + ((last_day.wday == 0 ? 0 : 7 - last_day.wday))
-    weeks = (start_date..end_date).each_slice(7).to_a
-  %>
 
   <div class="border border-gray-200 rounded-lg overflow-hidden">
     <% weeks.each do |week| %>
       <div class="grid grid-cols-7 divide-x divide-gray-200 border-b border-gray-200 last:border-b-0">
         <% week.each do |day| %>
           <%
-            in_month = day.month == @month
-            day_shift = @shifts_by_date[[ day, "day" ]]&.first
+            in_month    = day.month == @month
+            is_today    = day == Date.today
+            day_shift   = @shifts_by_date[[ day, "day"   ]]&.first
             night_shift = @shifts_by_date[[ day, "night" ]]&.first
-            is_today = day == Date.today
           %>
           <div class="min-h-24 p-1 <%= in_month ? 'bg-white' : 'bg-gray-50' %>">
             <div class="mb-1">
@@ -56,13 +64,13 @@
             <% if day_shift %>
               <div class="block rounded px-1 py-0.5 mb-0.5 text-xs font-medium truncate border"
                    style="background-color: <%= day_shift.category.color %>20; border-color: <%= day_shift.category.color %>">
-                <span class="font-bold">D</span> <%= day_shift.workplace.name %>
+                <span title="Dia">☀️</span> <%= day_shift.workplace.name %>
               </div>
             <% end %>
             <% if night_shift %>
               <div class="block rounded px-1 py-0.5 text-xs font-medium truncate border"
                    style="background-color: <%= night_shift.category.color %>20; border-color: <%= night_shift.category.color %>">
-                <span class="font-bold">N</span> <%= night_shift.workplace.name %>
+                <span title="Noite">🌙</span> <%= night_shift.workplace.name %>
               </div>
             <% end %>
           </div>
@@ -71,3 +79,68 @@
     <% end %>
   </div>
 </div>
+
+<%# ── LIST VIEW (default mobile, hidden desktop) %>
+<div id="view-list" class="block md:hidden">
+  <% shifts_by_date = @shifts.group_by(&:date).sort %>
+  <% if shifts_by_date.any? %>
+    <div class="space-y-2">
+      <% shifts_by_date.each do |date, shifts| %>
+        <%
+          is_today   = date == Date.today
+          wday_label = I18n.l(date, format: "%A").capitalize
+          date_label = date.strftime("%d/%m")
+        %>
+        <div class="bg-white rounded-xl border <%= is_today ? 'border-blue-400' : 'border-gray-200' %> overflow-hidden">
+          <div class="px-4 py-2 <%= is_today ? 'bg-blue-50' : 'bg-gray-50' %> border-b border-gray-100">
+            <span class="text-sm font-semibold <%= is_today ? 'text-blue-700' : 'text-gray-700' %>">
+              <%= wday_label %>, <%= date_label %>
+              <% if is_today %><span class="ml-1 text-xs font-normal text-blue-500">Hoje</span><% end %>
+            </span>
+          </div>
+          <div class="divide-y divide-gray-50">
+            <% shifts.sort_by { |s| Shift.periods[s.period] }.each do |shift| %>
+              <div class="flex items-center gap-3 px-4 py-3">
+                <span class="text-base leading-none"><%= shift.day? ? "☀️" : "🌙" %></span>
+                <span class="flex-1 text-sm font-medium text-gray-800"><%= shift.workplace.name %></span>
+                <span class="text-xs px-2 py-0.5 rounded-full border font-medium"
+                      style="background-color: <%= shift.category.color %>20; border-color: <%= shift.category.color %>; color: <%= shift.category.color %>">
+                  <%= shift.category.name %>
+                </span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-16 text-gray-400">
+      <p class="text-4xl mb-3">📋</p>
+      <p class="text-sm">Nenhum plantão em <%= I18n.l(@date, format: "%B") %>.</p>
+    </div>
+  <% end %>
+</div>
+
+<script>
+  (function() {
+    var btn = document.getElementById("view-toggle");
+    var cal = document.getElementById("view-calendar");
+    var lst = document.getElementById("view-list");
+    var mq  = window.matchMedia("(min-width: 768px)");
+    var calendarVisible = mq.matches;
+
+    function apply() {
+      if (calendarVisible) {
+        cal.classList.remove("hidden"); lst.classList.add("hidden");
+        btn.textContent = btn.dataset.listLabel;
+      } else {
+        lst.classList.remove("hidden"); cal.classList.add("hidden");
+        btn.textContent = btn.dataset.calendarLabel;
+      }
+    }
+
+    apply();
+    btn.addEventListener("click", function() { calendarVisible = !calendarVisible; apply(); });
+    mq.addEventListener("change", function(e) { calendarVisible = e.matches; apply(); });
+  })();
+</script>

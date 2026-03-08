@@ -1,0 +1,25 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-800">Locais de Plantão</h1>
+  <%= link_to "Novo Local", new_workplace_path, class: "bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800" %>
+</div>
+
+<div class="bg-white rounded-lg shadow divide-y divide-gray-200">
+  <% if @workplaces.empty? %>
+    <p class="px-4 py-6 text-center text-gray-500 text-sm">Nenhum local cadastrado.</p>
+  <% else %>
+    <% @workplaces.each do |workplace| %>
+      <div class="flex items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-3">
+          <span class="w-4 h-4 rounded-full border" style="background-color: <%= workplace.color %>"></span>
+          <span class="font-medium text-gray-800 <%= 'line-through text-gray-400' unless workplace.active %>">
+            <%= workplace.name %>
+          </span>
+          <% unless workplace.active %>
+            <span class="text-xs text-gray-400">(inativo)</span>
+          <% end %>
+        </div>
+        <%= link_to "Editar", edit_workplace_path(workplace), class: "text-blue-700 text-sm hover:underline" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

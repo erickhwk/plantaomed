@@ -1,0 +1,8 @@
+<%= turbo_stream.replace "day-#{@shift.date.strftime('%Y-%m-%d')}",
+    partial: "calendar/day_cell",
+    locals: {
+      day: @shift.date,
+      in_month: true,
+      day_shifts: current_user.shifts.for_date(@shift.date).includes(:workplace, :category).group_by { |s| s.period }
+    } %>
+<%= turbo_stream.replace "shift_modal", "" %>

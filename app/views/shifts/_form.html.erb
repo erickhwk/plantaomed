@@ -1,0 +1,75 @@
+<%= turbo_frame_tag "shift_modal" do %>
+  <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" id="modal-backdrop">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">
+        Plantão — <%= l(shift.date, format: :long) rescue shift.date&.strftime("%d/%m/%Y") %>
+      </h2>
+
+      <%= form_with model: shift, class: "space-y-4" do |f| %>
+        <% if shift.errors.any? %>
+          <div class="bg-red-50 border border-red-300 rounded p-3 text-sm text-red-700">
+            <% shift.errors.full_messages.each do |msg| %>
+              <p><%= msg %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= f.hidden_field :date %>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Período</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <%= f.radio_button :period, "day", class: "text-blue-700" %>
+              <span class="text-sm">Dia (07h-19h)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <%= f.radio_button :period, "night", class: "text-blue-700" %>
+              <span class="text-sm">Noite (19h-07h)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <%= f.label :workplace_id, "Local", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :workplace_id,
+              options_from_collection_for_select(@workplaces, :id, :name, shift.workplace_id),
+              { prompt: "Selecione um local..." },
+              class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div>
+          <%= f.label :category_id, "Categoria", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :category_id,
+              options_from_collection_for_select(@categories, :id, :name, shift.category_id || @categories.find(&:default)&.id),
+              { prompt: "Selecione uma categoria..." },
+              class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div>
+          <%= f.label :notes, "Anotações", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :notes, rows: 3, maxlength: 500,
+              placeholder: "Ex: 19h-23h, cobrindo Letícia...",
+              class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <% if shift.persisted? %>
+            <%= link_to "Excluir",
+                shift_path(shift),
+                data: { turbo_method: :delete, turbo_confirm: "Excluir este plantão?" },
+                class: "text-red-600 text-sm hover:underline" %>
+          <% end %>
+          <div class="flex gap-3 ml-auto">
+            <%= link_to "Cancelar",
+                shift.date ? calendar_path(shift.date.year, shift.date.month) : root_path,
+                class: "text-gray-600 text-sm hover:underline",
+                data: { turbo_frame: "shift_modal" } %>
+            <%= f.submit shift.new_record? ? "Criar Plantão" : "Salvar",
+                class: "bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 cursor-pointer" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

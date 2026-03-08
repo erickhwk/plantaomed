@@ -1,0 +1,15 @@
+<p>Olá, <%= @name %>!</p>
+<p>Aqui estão os seus plantões para amanhã, <strong><%= I18n.l(@date, format: :long) %></strong>:</p>
+<% @shifts.each do |shift| %>
+  <div style="margin: 12px 0; padding: 10px; border-left: 4px solid <%= shift.category.color %>; background: #f9fafb;">
+    <strong><%= shift.period == "day" ? "☀️ Dia" : "🌙 Noite" %></strong>
+    — <%= shift.workplace.name %>
+    <span style="background-color: <%= shift.category.color %>; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px;">
+      <%= shift.category.name %>
+    </span>
+    <% if shift.notes.present? %>
+      <p style="margin: 6px 0 0; font-size: 14px; color: #6b7280;"><%= shift.notes %></p>
+    <% end %>
+  </div>
+<% end %>
+<p style="margin-top: 16px; font-size: 14px; color: #6b7280;">PlantãoMed — Sua agenda de plantões</p>

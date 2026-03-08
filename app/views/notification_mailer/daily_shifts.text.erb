@@ -1,0 +1,10 @@
+Olá, <%= @name %>!
+
+Seus plantões para amanhã, <%= I18n.l(@date, format: :long) %>:
+
+<% @shifts.each do |shift| %>
+- <%= shift.period == "day" ? "DIA" : "NOITE" %>: <%= shift.workplace.name %> [<%= shift.category.name %>]
+  <% if shift.notes.present? %>  Obs: <%= shift.notes %><% end %>
+<% end %>
+
+PlantãoMed

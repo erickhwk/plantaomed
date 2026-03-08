@@ -1,0 +1,39 @@
+<h1 class="text-2xl font-bold text-gray-800 mb-6">Configurações</h1>
+
+<div class="bg-white rounded-lg shadow p-6 max-w-md">
+  <div class="flex items-center gap-4 mb-6 pb-4 border-b">
+    <% if @user.avatar_url %>
+      <img src="<%= @user.avatar_url %>" alt="Avatar" class="w-12 h-12 rounded-full">
+    <% end %>
+    <div>
+      <p class="font-semibold text-gray-800"><%= @user.name %></p>
+      <p class="text-sm text-gray-500"><%= @user.email %></p>
+    </div>
+  </div>
+
+  <%= form_with model: @user, url: settings_path, class: "space-y-4" do |f| %>
+    <h2 class="font-semibold text-gray-700">Notificações</h2>
+
+    <div class="flex items-center justify-between">
+      <%= f.label :notify_self, "Receber minhas próprias notificações", class: "text-sm text-gray-700" %>
+      <%= f.check_box :notify_self, class: "rounded" %>
+    </div>
+
+    <div>
+      <%= f.label :notify_time, "Horário de disparo", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.time_field :notify_time, class: "border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <%= f.label :notify_push, "Web Push (requer permissão do browser)", class: "text-sm text-gray-700" %>
+      <%= f.check_box :notify_push, class: "rounded" %>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <%= f.label :notify_email, "E-mail (fallback)", class: "text-sm text-gray-700" %>
+      <%= f.check_box :notify_email, class: "rounded" %>
+    </div>
+
+    <%= f.submit "Salvar Configurações", class: "bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 cursor-pointer" %>
+  <% end %>
+</div>

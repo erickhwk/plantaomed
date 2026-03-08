@@ -1,0 +1,17 @@
+class CreatePushSubscriptions < ActiveRecord::Migration[8.1]
+  def change
+    create_table :push_subscriptions do |t|
+      t.references :pushable, polymorphic: true, null: false
+      t.text :endpoint, null: false
+      t.string :p256dh_key, null: false
+      t.string :auth_key, null: false
+      t.boolean :active, default: true, null: false
+      t.string :user_agent
+
+      t.timestamps
+    end
+
+    add_index :push_subscriptions, :endpoint, unique: true
+    add_index :push_subscriptions, [ :pushable_type, :pushable_id, :active ]
+  end
+end

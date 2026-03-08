@@ -1,0 +1,40 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-800">Compartilhamento</h1>
+  <%= button_to "Gerar Novo Link", share_links_path, method: :post,
+      class: "bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800" %>
+</div>
+
+<div class="bg-white rounded-lg shadow divide-y divide-gray-200">
+  <% if @share_links.empty? %>
+    <p class="px-4 py-6 text-center text-gray-500 text-sm">Nenhum link criado ainda.</p>
+  <% else %>
+    <% @share_links.each do |link| %>
+      <div class="px-4 py-4">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <% if link.active %>
+              <p class="text-xs text-gray-500 mb-1">Link de acesso:</p>
+              <div class="flex items-center gap-2">
+                <input type="text" readonly
+                       value="<%= request.base_url %><%= shared_calendar_path(link.token) %>"
+                       class="border border-gray-200 rounded px-2 py-1 text-xs text-gray-700 w-full bg-gray-50" />
+              </div>
+              <p class="text-xs text-gray-400 mt-1">Criado em <%= l(link.created_at, format: :short) %></p>
+              <% if link.subscribers.any? %>
+                <p class="text-xs text-gray-500 mt-1"><%= link.subscribers.count %> inscrito(s)</p>
+              <% end %>
+            <% else %>
+              <span class="text-sm text-red-500 line-through"><%= link.token %></span>
+              <span class="text-xs text-red-400 ml-2">(revogado)</span>
+            <% end %>
+          </div>
+          <% if link.active %>
+            <%= button_to "Revogar", share_link_path(link), method: :delete,
+                data: { turbo_confirm: "Revogar este link? Isso invalidará o acesso de todos os visualizadores." },
+                class: "text-red-600 text-xs hover:underline whitespace-nowrap" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

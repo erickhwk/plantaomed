@@ -1,0 +1,37 @@
+<%
+  is_today = day == Date.today
+  day_shift_obj = day_shifts["day"]&.first || day_shifts[:day]&.first
+  night_shift_obj = day_shifts["night"]&.first || day_shifts[:night]&.first
+%>
+<div id="day-<%= day.strftime('%Y-%m-%d') %>"
+     class="min-h-24 p-1 <%= in_month ? 'bg-white' : 'bg-gray-50' %> relative">
+  <div class="flex items-start justify-between mb-1">
+    <span class="text-sm font-medium <%= is_today ? 'bg-blue-700 text-white rounded-full w-6 h-6 flex items-center justify-center' : in_month ? 'text-gray-800' : 'text-gray-400' %>">
+      <%= day.day %>
+    </span>
+    <% if in_month && defined?(current_user) && current_user %>
+      <%= link_to "+",
+          new_shift_path(date: day, period: "day"),
+          class: "text-gray-400 hover:text-blue-700 text-xs font-bold",
+          data: { turbo_frame: "shift_modal" } %>
+    <% end %>
+  </div>
+
+  <% if day_shift_obj %>
+    <%= link_to edit_shift_path(day_shift_obj),
+        class: "block rounded px-1 py-0.5 mb-0.5 text-xs font-medium truncate border",
+        style: "background-color: #{day_shift_obj.category.color}20; border-color: #{day_shift_obj.category.color}",
+        data: { turbo_frame: "shift_modal" } do %>
+      <span class="font-bold">D</span> <%= day_shift_obj.workplace.name %>
+    <% end %>
+  <% end %>
+
+  <% if night_shift_obj %>
+    <%= link_to edit_shift_path(night_shift_obj),
+        class: "block rounded px-1 py-0.5 text-xs font-medium truncate border",
+        style: "background-color: #{night_shift_obj.category.color}20; border-color: #{night_shift_obj.category.color}",
+        data: { turbo_frame: "shift_modal" } do %>
+      <span class="font-bold">N</span> <%= night_shift_obj.workplace.name %>
+    <% end %>
+  <% end %>
+</div>

@@ -2,9 +2,10 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # --- Autenticação ---
-  get  "/auth/:provider/callback", to: "sessions#create"
-  get  "/auth/failure",            to: "sessions#failure"
-  delete "/logout",                to: "sessions#destroy"
+  get    "/login",                   to: "sessions#new",     as: :login
+  get    "/auth/:provider/callback", to: "sessions#create"
+  get    "/auth/failure",            to: "sessions#failure"
+  delete "/logout",                  to: "sessions#destroy"
 
   # --- Dev login bypass (apenas development) ---
   if Rails.env.development?

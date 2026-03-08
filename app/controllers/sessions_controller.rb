@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
 class SessionsController < ApplicationController
-  skip_before_action :require_authentication, only: [ :create, :failure ]
+  skip_before_action :require_authentication, only: [ :new, :create, :failure ]
+
+  def new
+    redirect_to root_path if current_user
+  end
 
   def create
     user = User.from_omniauth(request.env["omniauth.auth"])

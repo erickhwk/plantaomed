@@ -7,7 +7,7 @@ module OmniauthHelpers
   def sign_out
     allow_any_instance_of(ApplicationController).to receive(:current_user).and_return(nil)
     allow_any_instance_of(ApplicationController).to receive(:require_authentication) do |controller|
-      controller.redirect_to root_path, alert: "Faça login para continuar."
+      controller.redirect_to login_path, alert: "Faça login para continuar."
     end
   end
 end

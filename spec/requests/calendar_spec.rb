@@ -46,7 +46,7 @@ RSpec.describe "Calendar", type: :request do
 
     it "redirects to login" do
       get calendar_path(2026, 3)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(login_path)
     end
   end
 end

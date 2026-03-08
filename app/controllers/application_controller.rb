@@ -10,7 +10,7 @@ class ApplicationController < ActionController::Base
   private
 
   def require_authentication
-    redirect_to root_path, alert: "Faça login para continuar." unless current_user
+    redirect_to login_path, alert: "Faça login para continuar." unless current_user
   end
 
   def current_user

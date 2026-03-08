@@ -21,7 +21,7 @@
     <%= link_to edit_shift_path(day_shift_obj),
         class: "block rounded px-1 py-0.5 mb-0.5 text-xs font-medium truncate border",
         style: "background-color: #{day_shift_obj.category.color}20; border-color: #{day_shift_obj.category.color}",
-        data: { turbo_frame: "shift_modal" } do %>
+        data: { turbo_frame: "shift_modal", category_id: day_shift_obj.category.id } do %>
       <span title="Dia">☀️</span> <%= day_shift_obj.workplace.name %>
     <% end %>
   <% end %>
@@ -30,7 +30,7 @@
     <%= link_to edit_shift_path(night_shift_obj),
         class: "block rounded px-1 py-0.5 text-xs font-medium truncate border",
         style: "background-color: #{night_shift_obj.category.color}20; border-color: #{night_shift_obj.category.color}",
-        data: { turbo_frame: "shift_modal" } do %>
+        data: { turbo_frame: "shift_modal", category_id: night_shift_obj.category.id } do %>
       <span title="Noite">🌙</span> <%= night_shift_obj.workplace.name %>
     <% end %>
   <% end %>

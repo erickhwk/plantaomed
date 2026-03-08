@@ -74,7 +74,9 @@
 
   <div class="mt-4 flex flex-wrap gap-3">
     <% @categories.each do |cat| %>
-      <div class="flex items-center gap-1 text-xs">
+      <div class="flex items-center gap-1 text-xs cursor-pointer select-none transition-opacity"
+           data-filter-category="<%= cat.id %>"
+           title="Filtrar por <%= cat.name %>">
         <span class="w-3 h-3 rounded-full inline-block border" style="background-color: <%= cat.color %>"></span>
         <span class="text-gray-600"><%= cat.name %></span>
       </div>
@@ -150,6 +152,29 @@
     document.addEventListener("click", function() {
       stMenu.classList.add("hidden");
     });
+  })();
+
+  (function() {
+    var active = new Set();
+
+    function applyFilter() {
+      document.querySelectorAll("[data-category-id]").forEach(function(el) {
+        el.style.display = (active.size === 0 || active.has(el.dataset.categoryId)) ? "" : "none";
+      });
+      document.querySelectorAll("[data-filter-category]").forEach(function(el) {
+        el.style.opacity = (active.size === 0 || active.has(el.dataset.filterCategory)) ? "1" : "0.35";
+      });
+    }
+
+    document.querySelectorAll("[data-filter-category]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var id = this.dataset.filterCategory;
+        active.has(id) ? active.delete(id) : active.add(id);
+        applyFilter();
+      });
+    });
+
+    document.addEventListener("turbo:after-stream-render", applyFilter);
   })();
 
   (function() {

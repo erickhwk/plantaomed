@@ -5,4 +5,4 @@
       in_month: true,
       day_shifts: current_user.shifts.for_date(@shift.date).includes(:workplace, :category).group_by { |s| s.period }
     } %>
-<%= turbo_stream.replace "shift_modal", "" %>
+<%= turbo_stream.update "shift_modal", "" %>

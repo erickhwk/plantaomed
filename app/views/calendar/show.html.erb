@@ -14,30 +14,37 @@
 <div class="mb-4 flex items-center justify-between gap-2">
   <div class="flex items-center gap-3">
     <%= link_to "◄", calendar_path(prev_date.year, prev_date.month), class: "text-blue-700 font-bold text-xl hover:text-blue-900" %>
-    <h1 class="text-xl font-bold text-gray-800 capitalize"><%= I18n.l(@date, format: "%B %Y") %></h1>
+    <h1 class="text-base sm:text-xl font-bold text-gray-800 capitalize"><%= I18n.l(@date, format: "%B %Y") %></h1>
     <%= link_to "►", calendar_path(next_date.year, next_date.month), class: "text-blue-700 font-bold text-xl hover:text-blue-900" %>
   </div>
   <div class="flex items-center gap-3">
     <%# View toggle — só aparece em mobile %>
     <button id="view-toggle"
             class="md:hidden text-xs text-gray-500 border border-gray-300 rounded px-2 py-1 hover:bg-gray-100"
-            data-calendar-label="📅 Calendário"
-            data-list-label="☰ Lista">
-      ☰ Lista
+            data-calendar-label="📅"
+            data-list-label="☰">
+      ☰
     </button>
-    <div class="hidden sm:flex gap-3 text-sm">
-      <%= link_to "Locais", workplaces_path, class: "text-blue-700 hover:underline" %>
-      <%= link_to "Categorias", categories_path, class: "text-blue-700 hover:underline" %>
-      <%= link_to "Em Série", new_bulk_shifts_path, class: "text-blue-700 hover:underline" %>
+    <div class="relative">
+      <button id="settings-toggle"
+              class="text-xs text-gray-600 border border-gray-300 rounded px-3 py-1 hover:bg-gray-100 flex items-center gap-1">
+        ⚙ Menu ▾
+      </button>
+      <div id="settings-menu"
+           class="hidden absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1">
+        <%= link_to workplaces_path, class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
+          <span>📍</span> Locais
+        <% end %>
+        <%= link_to categories_path, class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
+          <span>🏷</span> Categorias
+        <% end %>
+        <div class="border-t border-gray-100 my-1"></div>
+        <%= link_to new_bulk_shifts_path, class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
+          <span>📅</span> Criar em Série
+        <% end %>
+      </div>
     </div>
   </div>
-</div>
-
-<%# Mobile quick links %>
-<div class="flex sm:hidden gap-3 text-sm mb-3">
-  <%= link_to "Locais", workplaces_path, class: "text-blue-700 hover:underline" %>
-  <%= link_to "Categorias", categories_path, class: "text-blue-700 hover:underline" %>
-  <%= link_to "Em Série", new_bulk_shifts_path, class: "text-blue-700 hover:underline" %>
 </div>
 
 <%# ── CALENDAR VIEW (default desktop, hidden mobile) ──────────────────────── %>
@@ -122,10 +129,9 @@
     </div>
   <% end %>
 
-  <%# Floating add button on empty days %>
   <div class="mt-4 text-center">
     <%= link_to "+ Novo plantão",
-        new_shift_path(date: Date.today, period: "day"),
+        new_shift_path(period: "day"),
         class: "inline-block bg-blue-700 text-white text-sm px-4 py-2 rounded-full hover:bg-blue-800",
         data: { turbo_frame: "shift_modal" } %>
   </div>
@@ -134,6 +140,18 @@
 <%= turbo_frame_tag "shift_modal" %>
 
 <script>
+  (function() {
+    var stBtn = document.getElementById("settings-toggle");
+    var stMenu = document.getElementById("settings-menu");
+    stBtn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      stMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", function() {
+      stMenu.classList.add("hidden");
+    });
+  })();
+
   (function() {
     var btn = document.getElementById("view-toggle");
     var cal = document.getElementById("view-calendar");

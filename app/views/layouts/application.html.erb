@@ -31,7 +31,7 @@
           <% if current_user %>
             <%= link_to "Config", settings_path, class: "hover:underline" %>
             <%= link_to "Compartilhar", share_links_path, class: "hover:underline" %>
-            <%= link_to "Sair", logout_path, data: { turbo_method: :delete }, class: "hover:underline" %>
+            <%= button_to "Sair", logout_path, method: :delete, class: "hover:underline bg-transparent border-0 cursor-pointer text-white text-sm p-0" %>
           <% else %>
             <%= link_to "Login", login_path, class: "bg-white text-blue-700 px-3 py-1 rounded font-medium hover:bg-blue-50" %>
           <% end %>

@@ -38,47 +38,11 @@
           <%
             in_month = day.month == @month
             day_shifts = {
-              day: @shifts_by_date[[ day, "day" ]] || [],
-              night: @shifts_by_date[[ day, "night" ]] || []
+              "day"   => @shifts_by_date[[ day, "day" ]] || [],
+              "night" => @shifts_by_date[[ day, "night" ]] || []
             }
-            is_today = day == Date.today
           %>
-          <div id="day-<%= day.strftime('%Y-%m-%d') %>"
-               class="min-h-24 p-1 <%= in_month ? 'bg-white' : 'bg-gray-50' %> relative">
-            <div class="flex items-start justify-between mb-1">
-              <span class="text-sm font-medium <%= is_today ? 'bg-blue-700 text-white rounded-full w-6 h-6 flex items-center justify-center' : in_month ? 'text-gray-800' : 'text-gray-400' %>">
-                <%= day.day %>
-              </span>
-              <% if in_month %>
-                <%= link_to "+",
-                    new_shift_path(date: day, period: "day"),
-                    class: "text-gray-400 hover:text-blue-700 text-xs font-bold",
-                    data: { turbo_frame: "shift_modal" } %>
-              <% end %>
-            </div>
-
-            <% # DIA %>
-            <% if day_shifts[:day].any? %>
-              <% shift = day_shifts[:day].first %>
-              <%= link_to edit_shift_path(shift),
-                  class: "block rounded px-1 py-0.5 mb-0.5 text-xs font-medium truncate border",
-                  style: "background-color: #{shift.category.color}20; border-color: #{shift.category.color}; color: #{contrast_color(shift.category.color)}",
-                  data: { turbo_frame: "shift_modal" } do %>
-                <span class="font-bold">D</span> <%= shift.workplace.name %>
-              <% end %>
-            <% end %>
-
-            <% # NOITE %>
-            <% if day_shifts[:night].any? %>
-              <% shift = day_shifts[:night].first %>
-              <%= link_to edit_shift_path(shift),
-                  class: "block rounded px-1 py-0.5 text-xs font-medium truncate border",
-                  style: "background-color: #{shift.category.color}20; border-color: #{shift.category.color}; color: #{contrast_color(shift.category.color)}",
-                  data: { turbo_frame: "shift_modal" } do %>
-                <span class="font-bold">N</span> <%= shift.workplace.name %>
-              <% end %>
-            <% end %>
-          </div>
+          <%= render "calendar/day_cell", day: day, in_month: in_month, day_shifts: day_shifts %>
         <% end %>
       </div>
     <% end %>

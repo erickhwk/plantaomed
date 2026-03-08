@@ -22,7 +22,7 @@
         class: "block rounded px-1 py-0.5 mb-0.5 text-xs font-medium truncate border",
         style: "background-color: #{day_shift_obj.category.color}20; border-color: #{day_shift_obj.category.color}",
         data: { turbo_frame: "shift_modal" } do %>
-      <span class="font-bold">D</span> <%= day_shift_obj.workplace.name %>
+      <span title="Dia">☀️</span> <%= day_shift_obj.workplace.name %>
     <% end %>
   <% end %>
 
@@ -31,7 +31,7 @@
         class: "block rounded px-1 py-0.5 text-xs font-medium truncate border",
         style: "background-color: #{night_shift_obj.category.color}20; border-color: #{night_shift_obj.category.color}",
         data: { turbo_frame: "shift_modal" } do %>
-      <span class="font-bold">N</span> <%= night_shift_obj.workplace.name %>
+      <span title="Noite">🌙</span> <%= night_shift_obj.workplace.name %>
     <% end %>
   <% end %>
 </div>

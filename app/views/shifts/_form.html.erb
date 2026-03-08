@@ -55,10 +55,9 @@
 
         <div class="flex items-center justify-between pt-2">
           <% if shift.persisted? %>
-            <%= link_to "Excluir",
-                shift_path(shift),
-                data: { turbo_method: :delete, turbo_confirm: "Excluir este plantão?" },
-                class: "text-red-600 text-sm hover:underline" %>
+            <%= button_to "Excluir", shift_path(shift), method: :delete,
+                form: { data: { turbo_confirm: "Excluir este plantão?" } },
+                class: "text-red-600 text-sm hover:underline bg-transparent border-0 cursor-pointer p-0" %>
           <% end %>
           <div class="flex gap-3 ml-auto">
             <%= link_to "Cancelar",

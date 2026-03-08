@@ -1,5 +1,8 @@
 <div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-bold text-gray-800">Locais de Plantão</h1>
+  <div class="flex items-center gap-4">
+    <%= link_to "← Calendário", root_path, class: "text-sm text-blue-700 hover:underline" %>
+    <h1 class="text-2xl font-bold text-gray-800">Locais de Plantão</h1>
+  </div>
   <%= link_to "Novo Local", new_workplace_path, class: "bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-800" %>
 </div>
 

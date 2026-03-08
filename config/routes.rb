@@ -21,6 +21,9 @@ Rails.application.routes.draw do
   # Plantões (CRUD via Turbo Frames)
   resources :shifts, only: [ :new, :create, :edit, :update, :destroy ]
 
+  # Criação em série
+  resource :bulk_shifts, only: [ :new, :create ]
+
   # Locais
   resources :workplaces, only: [ :index, :new, :create, :edit, :update ]
 

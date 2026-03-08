@@ -1,0 +1,98 @@
+<% content_for :title, "PlantãoMed — Criar Plantões em Série" %>
+
+<div class="max-w-lg mx-auto">
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">Criar Plantões em Série</h1>
+    <%= link_to "← Voltar ao calendário", root_path, class: "text-sm text-blue-700 hover:underline" %>
+  </div>
+
+  <div class="bg-white rounded-xl shadow p-6">
+    <%= form_with url: bulk_shifts_path, method: :post, class: "space-y-6" do |f| %>
+
+      <%# Date range %>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Data início <span class="text-red-500">*</span></label>
+          <input type="date" name="bulk_shift[start_date]" required
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Data fim <span class="text-red-500">*</span></label>
+          <input type="date" name="bulk_shift[end_date]" required
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <%# Weekday pattern %>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Padrão semanal <span class="text-red-500">*</span></label>
+        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
+          <% [
+            %w[monday    Segunda],
+            %w[tuesday   Terça],
+            %w[wednesday Quarta],
+            %w[thursday  Quinta],
+            %w[friday    Sexta],
+            %w[saturday  Sábado],
+            %w[sunday    Domingo]
+          ].each do |key, label| %>
+            <div class="flex items-center gap-4 px-4 py-3">
+              <label class="flex items-center gap-2 w-28 cursor-pointer select-none">
+                <input type="checkbox" name="bulk_shift[weekdays][<%= key %>][selected]" value="1"
+                       class="rounded text-blue-700 focus:ring-blue-500">
+                <span class="text-sm font-medium text-gray-700"><%= label %></span>
+              </label>
+              <div class="flex gap-4 text-sm text-gray-600">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="bulk_shift[weekdays][<%= key %>][period]" value="day" checked
+                         class="text-blue-700 focus:ring-blue-500">
+                  <span>☀️ Dia</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="bulk_shift[weekdays][<%= key %>][period]" value="night"
+                         class="text-blue-700 focus:ring-blue-500">
+                  <span>🌙 Noite</span>
+                </label>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Workplace %>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Local <span class="text-red-500">*</span></label>
+        <%= select_tag "bulk_shift[workplace_id]",
+            options_from_collection_for_select(@workplaces, :id, :name),
+            prompt: "Selecione um local...", required: true,
+            class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <%# Category %>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Categoria <span class="text-red-500">*</span></label>
+        <%= select_tag "bulk_shift[category_id]",
+            options_from_collection_for_select(@categories, :id, :name, @categories.find(&:default)&.id),
+            prompt: "Selecione uma categoria...", required: true,
+            class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <%# Overwrite %>
+      <div class="flex items-start gap-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+        <input type="checkbox" id="bulk_overwrite" name="bulk_shift[overwrite]" value="1"
+               class="mt-0.5 rounded text-yellow-600 focus:ring-yellow-500">
+        <label for="bulk_overwrite" class="text-sm text-gray-700 cursor-pointer">
+          <span class="font-medium">Sobrescrever plantões existentes</span><br>
+          <span class="text-gray-500">Se desmarcado, dias com plantão no mesmo período serão ignorados.</span>
+        </label>
+      </div>
+
+      <%# Actions %>
+      <div class="flex items-center gap-4 pt-2">
+        <input type="submit" value="Criar Plantões"
+               class="bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-blue-800 cursor-pointer">
+        <%= link_to "Cancelar", root_path, class: "text-sm text-gray-600 hover:underline" %>
+      </div>
+    <% end %>
+  </div>
+</div>

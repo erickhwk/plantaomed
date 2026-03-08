@@ -32,6 +32,9 @@
             <%= link_to "Compartilhar", share_links_path, class: "hover:underline" %>
             <%= link_to "Sair", logout_path, data: { turbo_method: :delete }, class: "hover:underline" %>
           <% else %>
+            <% if Rails.env.development? %>
+              <%= link_to "⚡ Dev Login", dev_login_path, class: "bg-yellow-400 text-gray-900 px-3 py-1 rounded font-medium hover:bg-yellow-300" %>
+            <% end %>
             <a href="/auth/google_oauth2" class="bg-white text-blue-700 px-3 py-1 rounded font-medium hover:bg-blue-50">Entrar com Google</a>
           <% end %>
         </div>

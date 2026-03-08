@@ -6,6 +6,11 @@ Rails.application.routes.draw do
   get  "/auth/failure",            to: "sessions#failure"
   delete "/logout",                to: "sessions#destroy"
 
+  # --- Dev login bypass (apenas development) ---
+  if Rails.env.development?
+    get "/dev/login", to: "dev/sessions#create", as: :dev_login
+  end
+
   # --- App (autenticado) ---
   root "calendar#index"
 
